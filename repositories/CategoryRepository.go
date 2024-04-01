@@ -7,7 +7,7 @@ import (
 )
 
 type CategoryRepository interface {
-	Get(ctx context.Context, sqltx *sql.Tx)
+	Get(ctx context.Context, sqltx *sql.Tx)[]model.Category
 	GetById()
 	Insert(ctx context.Context, sqltx *sql.Tx, category *model.Category) *model.Category
 	Update(ctx context.Context, sqltx *sql.Tx, category *model.Category) *model.Category

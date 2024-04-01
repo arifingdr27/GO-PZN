@@ -20,9 +20,10 @@ func CategoryServiceConstruct(repository repositories.CategoryRepository, db *sq
 	}
 }
 
-func (repository *CategoryServiceImpl) Get(ctx context.Context) {
+func (repository *CategoryServiceImpl) Get(ctx context.Context) []model.Category{
 	sqltx, _ := repository.DB.Begin()
-	repositories.CategoryRepositoryConstruct().Get(ctx, sqltx)
+	categories := repositories.CategoryRepositoryConstruct().Get(ctx, sqltx)
+	return categories
 }
 
 func (repository *CategoryServiceImpl) GetById() {

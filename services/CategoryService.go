@@ -6,7 +6,7 @@ import (
 )
 
 type CategoryService interface {
-	Get(ctx context.Context)
+	Get(ctx context.Context)[]model.Category
 	GetById()
 	Insert(ctx context.Context, category *model.Category) *model.Category
 	Update(ctx context.Context, category *model.Category) *model.Category

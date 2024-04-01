@@ -5,7 +5,6 @@ import (
 	"GoResfulApiPribadi/model"
 	"context"
 	"database/sql"
-	"fmt"
 )
 
 type CategoryRepositoryImpl struct {
@@ -15,16 +14,18 @@ func CategoryRepositoryConstruct() CategoryRepository {
 	return &CategoryRepositoryImpl{}
 }
 
-func (repository *CategoryRepositoryImpl) Get(ctx context.Context, sqltx *sql.Tx) {
-	var category model.Category
+func (repository *CategoryRepositoryImpl) Get(ctx context.Context, sqltx *sql.Tx) []model.Category {
+	var categories []model.Category
 	sqlRow, err := sqltx.QueryContext(ctx, "SELECT * FROM Category")
 	helpers.PanicIfError(err)
 	for sqlRow.Next() {
+		var category model.Category
 		if err := sqlRow.Scan(&category.Id, &category.Name); err != nil {
 			panic(err.Error())
 		}
+		categories = append(categories, category)
 	}
-	fmt.Println(category)
+	return categories
 }
 
 func (repository *CategoryRepositoryImpl) GetById() {

@@ -23,7 +23,11 @@ func CategoryConstruct(service services.CategoryService) CategoryController {
 }
 
 func (CategoryControllerImpl *CategoryControllerImpl) Get(w http.ResponseWriter, r *http.Request, _ httprouter.Params) {
-	CategoryControllerImpl.CategoryService.Get(r.Context())
+	categories := CategoryControllerImpl.CategoryService.Get(r.Context())
+	result := map[string]any{
+		"Data":categories,
+	}
+	helpers.JsonResponse(w,result)
 }
 
 func (CategoryControllerImpl *CategoryControllerImpl) GetById(w http.ResponseWriter, r *http.Request, _ httprouter.Params) {

@@ -7,7 +7,7 @@ POST http://localhost:8080/
 Accept: application/json
 
 {
-    "Name": "Komputer"
+    "Name": "Tas kerja"
 }
 
 ### PUT all category
@@ -15,5 +15,5 @@ PUT http://localhost:8080/2
 Accept: application/json
 
 {
-    "Name": "Laptop"
+    "Name": "Komputer"
 }
