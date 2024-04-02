@@ -3,7 +3,7 @@ GET http://localhost:8080/
 Accept: application/json
 
 ### Get by id category
-GET http://localhost:8080/3
+GET http://localhost:8080/4
 Accept: application/json
 
 ### POST all category
@@ -11,11 +11,11 @@ POST http://localhost:8080/
 Accept: application/json
 
 {
-    "Name": "Tas kerja"
+    "Name": "Laptop"
 }
 
 ### PUT all category
-PUT http://localhost:8080/2
+PUT http://localhost:8080/7
 Accept: application/json
 
 {

@@ -33,6 +33,17 @@ func (CategoryControllerImpl *CategoryControllerImpl) Get(w http.ResponseWriter,
 func (CategoryControllerImpl *CategoryControllerImpl) GetById(w http.ResponseWriter, r *http.Request, params httprouter.Params) {
 	id, _ := strconv.Atoi(params.ByName("id"))
 	category := CategoryControllerImpl.CategoryService.GetById(r.Context(), id)
+	if category.Id == 0 {
+		result := map[string]any{
+			"Data": model.Category{
+				Id:   0,
+				Name: "",
+			},
+		}
+		w.WriteHeader(http.StatusNotFound)
+		helpers.JsonResponse(w, result)
+		return
+	}
 	result := map[string]any{
 		"Data": category,
 	}
