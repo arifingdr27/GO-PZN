@@ -65,6 +65,28 @@ func (CategoryControllerImpl *CategoryControllerImpl) Update(w http.ResponseWrit
 	helpers.JsonResponse(w, result)
 }
 
-func (CategoryControllerImpl *CategoryControllerImpl) Delete(w http.ResponseWriter, r *http.Request, _ httprouter.Params) {
-
+func (CategoryControllerImpl *CategoryControllerImpl) Delete(w http.ResponseWriter, r *http.Request, params httprouter.Params) {
+	id := params.ByName("id")
+	number, _ := strconv.Atoi(id)
+	category := CategoryControllerImpl.CategoryService.GetById(r.Context(), number)
+	if category.Id == 0 {
+		result := map[string]any{
+			"Data": model.Category{
+				Id:   0,
+				Name: "",
+			},
+		}
+		w.WriteHeader(http.StatusNotFound)
+		helpers.JsonResponse(w, result)
+		return
+	}
+	number, _ = strconv.Atoi(id)
+	CategoryControllerImpl.CategoryService.Delete(r.Context(), number)
+	result := map[string]any{
+		"Data": model.Category{
+			Id:   0,
+			Name: "",
+		},
+	}
+	helpers.JsonResponse(w, result)
 }

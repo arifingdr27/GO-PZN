@@ -56,5 +56,7 @@ func (repository *CategoryRepositoryImpl) Update(ctx context.Context, sqltx *sql
 	return category
 }
 
-func (repository *CategoryRepositoryImpl) Delete() {
+func (repository *CategoryRepositoryImpl) Delete(ctx context.Context, sqltx *sql.Tx, id int) {
+	_, err := sqltx.ExecContext(ctx, "DELETE FROM Category where id = (?)", id)
+	helpers.PanicIfError(err)
 }

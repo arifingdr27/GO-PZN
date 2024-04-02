@@ -13,6 +13,7 @@ func Router(categoryController controllers.CategoryController) {
 	router.GET("/:id", categoryController.GetById)
 	router.POST("/", categoryController.Insert)
 	router.PUT("/:id", categoryController.Update)
+	router.DELETE("/:id", categoryController.Delete)
 
 	http.ListenAndServe(":8080", router)
 

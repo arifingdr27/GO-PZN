@@ -52,5 +52,9 @@ func (repository *CategoryServiceImpl) Update(ctx context.Context, category *mod
 	return modelCategory
 }
 
-func (repository *CategoryServiceImpl) Delete() {
+func (repository *CategoryServiceImpl) Delete(ctx context.Context, id int) {
+	sqlTx, err := repository.DB.Begin()
+	helpers.PanicIfError(err)
+	defer helpers.CommitOrRollback(sqlTx, err)
+	repository.CategoryRepository.Delete(ctx, sqlTx, id)
 }

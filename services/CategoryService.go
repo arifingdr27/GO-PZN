@@ -10,5 +10,5 @@ type CategoryService interface {
 	GetById(ctx context.Context, id int) model.Category
 	Insert(ctx context.Context, category *model.Category) *model.Category
 	Update(ctx context.Context, category *model.Category) *model.Category
-	Delete()
+	Delete(ctx context.Context, id int)
 }
