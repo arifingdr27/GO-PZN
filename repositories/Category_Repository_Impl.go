@@ -28,8 +28,16 @@ func (repository *CategoryRepositoryImpl) Get(ctx context.Context, sqltx *sql.Tx
 	return categories
 }
 
-func (repository *CategoryRepositoryImpl) GetById() {
-
+func (repository *CategoryRepositoryImpl) GetById(ctx context.Context, sqlTx *sql.Tx, id int) model.Category {
+	var category model.Category
+	sqlRow, err := sqlTx.QueryContext(ctx, "SELECT * FROM Category where id = ?", id)
+	helpers.PanicIfError(err)
+	for sqlRow.Next() {
+		if err := sqlRow.Scan(&category.Id, &category.Name); err != nil {
+			helpers.PanicIfError(err)
+		}
+	}
+	return category
 }
 
 func (repository *CategoryRepositoryImpl) Insert(ctx context.Context, sqltx *sql.Tx, category *model.Category) *model.Category {
