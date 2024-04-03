@@ -6,6 +6,7 @@ import (
 	"GoResfulApiPribadi/repositories"
 	"GoResfulApiPribadi/routes"
 	"GoResfulApiPribadi/services"
+	"net/http"
 )
 
 func main() {
@@ -16,5 +17,7 @@ func main() {
 	categoryController := controllers.CategoryConstruct(categoryServices)
 	// categoryController2 := con /
 
-	routes.Router(categoryController)
+	router := routes.Router(categoryController)
+	http.ListenAndServe(":8080", router)
+
 }
