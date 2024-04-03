@@ -10,7 +10,7 @@ import (
 
 
 func DatabaseTesting() *sql.DB {
-	db, err := sql.Open("mysql", "root:password@tcp/restful_api?charset=utf8mb4,utf8")
+	db, err := sql.Open("mysql", "root:password@tcp/restful_api_test?charset=utf8mb4,utf8")
 	helpers.PanicIfError(err)
 	// See "Important settings" section.
 	db.SetConnMaxLifetime(time.Minute * 3)
