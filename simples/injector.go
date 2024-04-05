@@ -5,7 +5,7 @@ package simples
 
 import "github.com/google/wire"
 
-func InitializeService() *SimpleServices {
+func InitializeService(isError bool) (*SimpleServices, error) {
 	wire.Build(NewSimpleRepository, NewSimpleServices)
-	return nil
+	return nil, nil
 }

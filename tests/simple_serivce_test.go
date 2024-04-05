@@ -2,11 +2,19 @@ package tests
 
 import (
 	"GoRestfulApi/simples"
-	"fmt"
 	"testing"
+
+	"github.com/stretchr/testify/assert"
 )
 
-func TestSimpleService(t *testing.T) {
-	simpleService := simples.InitializeService()
-	fmt.Println(simpleService.SimpleRepository)
+func TestSimpleServiceError(t *testing.T) {
+	simpleService, err := simples.InitializeService(true)
+	assert.Error(t, err)
+	assert.Nil(t, simpleService)
+}
+
+func TestSimpleServiceSuccess(t *testing.T) {
+	simpleService, err := simples.InitializeService(false)
+	assert.NoError(t, err)
+	assert.NotNil(t, simpleService)
 }

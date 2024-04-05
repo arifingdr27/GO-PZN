@@ -1,18 +1,27 @@
 package simples
 
+import "errors"
+
 type SimpleRepository struct {
+	Error bool
 }
 
-func NewSimpleRepository() *SimpleRepository {
-	return &SimpleRepository{}
+func NewSimpleRepository(isError bool) *SimpleRepository {
+	return &SimpleRepository{
+		Error: isError,
+	}
 }
 
 type SimpleServices struct {
 	*SimpleRepository
 }
 
-func NewSimpleServices(repository *SimpleRepository) *SimpleServices {
-	return &SimpleServices{
-		SimpleRepository: repository,
+func NewSimpleServices(repository *SimpleRepository) (*SimpleServices, error) {
+	if repository.Error {
+		return nil, errors.New("failed to create service")
+	} else {
+		return &SimpleServices{
+			SimpleRepository: repository,
+		}, nil
 	}
 }
