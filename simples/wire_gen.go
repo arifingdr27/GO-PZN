@@ -16,3 +16,10 @@ func InitializeService(isError bool) (*SimpleServices, error) {
 	}
 	return simpleServices, nil
 }
+
+func InitializeDatabase() *DatabaseRepository {
+	databasePostgresql := NewDatabasePostgreSQL()
+	databaseMongoDB := NewDatabaseMongoDb()
+	databaseRepository := NewDatabaseRepository(databasePostgresql, databaseMongoDB)
+	return databaseRepository
+}

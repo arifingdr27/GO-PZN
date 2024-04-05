@@ -18,3 +18,8 @@ func TestSimpleServiceSuccess(t *testing.T) {
 	assert.NoError(t, err)
 	assert.NotNil(t, simpleService)
 }
+
+func TestSimpleDatabase(t *testing.T) {
+	// simpleService := simples.Ini
+	simples.InitializeDatabase()
+}
