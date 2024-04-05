@@ -13,9 +13,6 @@ type DatabaseRepository struct {
 }
 
 func NewDatabasePostgreSQL() *DatabasePostgresql {
-	// return &Database{
-	// 	Name: "postgresql",
-	// }
 	return &DatabasePostgresql{
 		Name: "postgresql",
 	}

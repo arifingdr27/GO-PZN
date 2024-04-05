@@ -23,3 +23,7 @@ func TestSimpleDatabase(t *testing.T) {
 	// simpleService := simples.Ini
 	simples.InitializeDatabase()
 }
+
+func TestSimpleFoobar(t *testing.T) {
+	// simples.NewFoobarService()
+}
