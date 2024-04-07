@@ -6,6 +6,10 @@
 
 package simples
 
+import (
+	"github.com/google/wire"
+)
+
 // Injectors from injector.go:
 
 func InitializeService(isError bool) (*SimpleServices, error) {
@@ -23,3 +27,30 @@ func InitializeDatabase() *DatabaseRepository {
 	databaseRepository := NewDatabaseRepository(databasePostgresql, databaseMongoDB)
 	return databaseRepository
 }
+
+func InitializeHelloService() *HelloService {
+	sayHelloImpl := NewSayHelloImpl()
+	helloService := NewHeloService(sayHelloImpl)
+	return helloService
+}
+
+func InitializeFooBarProvider() *FooBar {
+	foo := NewFoo()
+	bar := NewBar()
+	fooBar := &FooBar{
+		Foo: foo,
+		Bar: bar,
+	}
+	return fooBar
+}
+
+// injector.go:
+
+var helloSet = wire.NewSet(
+	NewSayHelloImpl, wire.Bind(new(SayHello), new(*SayHelloImpl)),
+)
+
+var fooBarSet = wire.NewSet(
+	NewFoo,
+	NewBar,
+)

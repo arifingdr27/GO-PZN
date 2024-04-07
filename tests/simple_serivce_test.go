@@ -2,6 +2,7 @@ package tests
 
 import (
 	"GoRestfulApi/simples"
+	"fmt"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -26,4 +27,11 @@ func TestSimpleDatabase(t *testing.T) {
 
 func TestSimpleFoobar(t *testing.T) {
 	// simples.NewFoobarService()
+}
+
+func TestSimpleHello(t *testing.T) {
+	sayHello := simples.NewSayHelloImpl()
+	sayHelloService := simples.NewHeloService(sayHello)
+
+	fmt.Println(sayHelloService.SayHello.Hello("arifin"))
 }
