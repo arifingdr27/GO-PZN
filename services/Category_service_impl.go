@@ -17,7 +17,7 @@ type CategoryServiceImpl struct {
 	validate           *validator.Validate
 }
 
-func NewCategoryService(CategoryRepository repositories.CategoryRepository, DB *sql.DB, validate *validator.Validate) CategoryService {
+func NewCategoryService(CategoryRepository repositories.CategoryRepository, DB *sql.DB, validate *validator.Validate) *CategoryServiceImpl {
 	return &CategoryServiceImpl{
 		CategoryRepository: CategoryRepository,
 		DB:                 DB,
