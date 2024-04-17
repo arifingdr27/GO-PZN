@@ -1,7 +1,10 @@
 package main
 
 import (
+	"bytes"
+	_ "embed"
 	"io"
+	"mime/multipart"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -109,4 +112,39 @@ func TestFormRequest(t *testing.T) {
 	assert.Equal(t, resp.StatusCode, 200)
 	bytes, _ := io.ReadAll(resp.Body)
 	assert.Equal(t, "hello arifin", string(bytes))
+}
+
+//go:embed source/contoh.txt
+var fileContoh []byte
+
+func TestFormUpload(t *testing.T) {
+	app.Post("/upload", func(c *fiber.Ctx) error {
+		file, err := c.FormFile("file")
+		if err != nil {
+			panic(err)
+		}
+		err = c.SaveFile(file, "./source/"+file.Filename)
+		if err != nil {
+			return err
+		}
+
+		return c.SendString("Upload Success")
+	})
+
+	body := new(bytes.Buffer)
+	writer := multipart.NewWriter(body)
+	file, err := writer.CreateFormFile("file", "contoh.txt")
+	assert.Nil(t, err)
+	file.Write(fileContoh)
+	writer.Close()
+
+	request := httptest.NewRequest("POST", "/upload", body)
+	request.Header.Set("Content-Type", writer.FormDataContentType())
+	response, err := app.Test(request)
+	assert.Nil(t, err)
+	assert.Equal(t, 200, response.StatusCode)
+
+	bytes, err := io.ReadAll(response.Body)
+	assert.Nil(t, err)
+	assert.Equal(t, "Upload Success", string(bytes))
 }
