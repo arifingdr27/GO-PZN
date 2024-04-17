@@ -3,6 +3,7 @@ package main
 import (
 	"bytes"
 	_ "embed"
+	"encoding/json"
 	"io"
 	"mime/multipart"
 	"net/http"
@@ -136,6 +137,7 @@ func TestFormUpload(t *testing.T) {
 	file, err := writer.CreateFormFile("file", "contoh.txt")
 	assert.Nil(t, err)
 	file.Write(fileContoh)
+	// file.Write([]byte("arifin ganteng"))
 	writer.Close()
 
 	request := httptest.NewRequest("POST", "/upload", body)
@@ -147,4 +149,99 @@ func TestFormUpload(t *testing.T) {
 	bytes, err := io.ReadAll(response.Body)
 	assert.Nil(t, err)
 	assert.Equal(t, "Upload Success", string(bytes))
+}
+
+type Login struct {
+	Username string
+	Password string
+}
+
+func TestRequestBody(t *testing.T) {
+	app.Post("/login", func(c *fiber.Ctx) error {
+		var bodyJson map[string]any
+		name := c.Body()
+		bodyStruct := new(Login)
+		json.Unmarshal(name, &bodyJson)
+		json.Unmarshal(name, bodyStruct)
+		return c.SendString("hello " + bodyStruct.Username)
+	})
+	// http.Request
+	body := strings.NewReader(`{"username":"arifin","password":"arifin"}`)
+	req := httptest.NewRequest("POST", "/login", body)
+	req.Header.Set("Content-Type", "application/json")
+
+	// http.Response
+	resp, _ := app.Test(req)
+	assert.Equal(t, resp.StatusCode, 200)
+	bytes, _ := io.ReadAll(resp.Body)
+	assert.Equal(t, "hello arifin", string(bytes))
+}
+
+type RegisterRequest struct {
+	Username string `json:"username" xml:"username" form:"username"`
+	Password string `json:"password" xml:"password" form:"password"`
+	Name     string `json:"name" xml:"name" form:"name"`
+}
+
+func TestBodyParser(t *testing.T) {
+	app.Post("/register", func(ctx *fiber.Ctx) error {
+		request := new(RegisterRequest)
+		err := ctx.BodyParser(request)
+		if err != nil {
+			return nil
+		}
+
+		return ctx.SendString("Register Success " + request.Username)
+	})
+}
+
+func TestBodyParserJSON(t *testing.T) {
+	TestBodyParser(t)
+
+	body := strings.NewReader(`{"username":"Eko", "password":"rahasia", "name":"Eko Khannedy"}`)
+	request := httptest.NewRequest("POST", "/register", body)
+	request.Header.Set("Content-Type", "application/json")
+	response, err := app.Test(request)
+	assert.Nil(t, err)
+	assert.Equal(t, 200, response.StatusCode)
+
+	bytes, err := io.ReadAll(response.Body)
+	assert.Nil(t, err)
+	assert.Equal(t, "Register Success Eko", string(bytes))
+}
+
+func TestBodyParserForm(t *testing.T) {
+	TestBodyParser(t)
+
+	body := strings.NewReader(`username=Eko&password=rahasia&name=Eko+Khannedy`)
+	request := httptest.NewRequest("POST", "/register", body)
+	request.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+	response, err := app.Test(request)
+	assert.Nil(t, err)
+	assert.Equal(t, 200, response.StatusCode)
+
+	bytes, err := io.ReadAll(response.Body)
+	assert.Nil(t, err)
+	assert.Equal(t, "Register Success Eko", string(bytes))
+}
+
+func TestBodyParserXML(t *testing.T) {
+	TestBodyParser(t)
+
+	body := strings.NewReader(
+		`<body>
+			<username>Eko</username>
+			<password>rahasia</password>
+			<name>Eko Khannedy</name>
+		</body>
+		`)
+	request := httptest.NewRequest("POST", "/register", body)
+	request.Header.Set("Content-Type", "application/xml")
+	response, err := app.Test(request)
+	assert.Nil(t, err)
+	assert.Equal(t, 200, response.StatusCode)
+
+	bytes, err := io.ReadAll(response.Body)
+	assert.Nil(t, err)
+	assert.Equal(t, "Register Success Eko", string(bytes))
 }
