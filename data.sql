@@ -1,0 +1,1 @@
+create database belajar_golang_gorm;
