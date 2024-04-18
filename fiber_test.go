@@ -4,6 +4,8 @@ import (
 	"bytes"
 	_ "embed"
 	"encoding/json"
+	"errors"
+	"fmt"
 	"io"
 	"mime/multipart"
 	"net/http"
@@ -15,7 +17,12 @@ import (
 	"github.com/stretchr/testify/assert"
 )
 
-var app = fiber.New()
+var app = fiber.New(fiber.Config{
+	ErrorHandler: func(c *fiber.Ctx, err error) error {
+		c.Status(fiber.StatusInternalServerError)
+		return c.SendString("Error : " + err.Error())
+	},
+})
 
 func TestApp(t *testing.T) {
 	app.Get("/", func(c *fiber.Ctx) error {
@@ -244,4 +251,112 @@ func TestBodyParserXML(t *testing.T) {
 	bytes, err := io.ReadAll(response.Body)
 	assert.Nil(t, err)
 	assert.Equal(t, "Register Success Eko", string(bytes))
+}
+
+func TestResponseJson(t *testing.T) {
+	app.Get("/user", func(c *fiber.Ctx) error {
+		return c.JSON(map[string]interface{}{
+			"username": "nrarivin",
+			"name":     "arifin",
+		})
+	})
+
+	request := httptest.NewRequest("GET", "/user", nil)
+	response, err := app.Test(request)
+	assert.Nil(t, err)
+	assert.Equal(t, 200, response.StatusCode)
+
+	bytes, err := io.ReadAll(response.Body)
+	assert.Nil(t, err)
+	assert.Equal(t, `{"name":"arifin","username":"nrarivin"}`, string(bytes))
+}
+
+func TestDownloadFile(t *testing.T) {
+	app.Get("/download", func(c *fiber.Ctx) error {
+		return c.Download("./source/contoh.txt", "contoh.txt")
+	})
+
+	request := httptest.NewRequest("GET", "/download", nil)
+	response, err := app.Test(request)
+	assert.Nil(t, err)
+	assert.Equal(t, 200, response.StatusCode)
+	assert.Equal(t, `attachment; filename="contoh.txt"`, response.Header.Get("Content-Disposition"))
+
+	bytes, err := io.ReadAll(response.Body)
+	assert.Nil(t, err)
+	assert.Equal(t, `arifin ganteng`, string(bytes))
+}
+
+func TestRoutingGroup(t *testing.T) {
+	helloworld := func(ctx *fiber.Ctx) error {
+		return ctx.SendString("Hello World")
+	}
+
+	api := app.Group("/api")
+	api.Get("hello", helloworld)
+	api.Get("world", helloworld)
+
+	web := app.Group("/web")
+	web.Get("hello", helloworld)
+	web.Get("world", helloworld)
+
+	request := httptest.NewRequest("GET", "/api/hello", nil)
+	response, err := app.Test(request)
+	assert.Nil(t, err)
+	assert.Equal(t, 200, response.StatusCode)
+
+	bytes, err := io.ReadAll(response.Body)
+	assert.Nil(t, err)
+	assert.Equal(t, `Hello World`, string(bytes))
+}
+
+func TestStatic(t *testing.T) {
+	app.Static("/public", "./source")
+
+	request := httptest.NewRequest("GET", "/public/contoh.txt", nil)
+	response, err := app.Test(request)
+	assert.Nil(t, err)
+	assert.Equal(t, 200, response.StatusCode)
+
+	bytes, err := io.ReadAll(response.Body)
+	assert.Nil(t, err)
+	assert.Equal(t, `arifin ganteng`, string(bytes))
+}
+
+func TestErrorHandler(t *testing.T) {
+	app.Get("/error", func(c *fiber.Ctx) error {
+		return errors.New("ups")
+	})
+
+	request := httptest.NewRequest("GET", "/error", nil)
+	response, err := app.Test(request)
+	assert.Nil(t, err)
+	assert.Equal(t, 500, response.StatusCode)
+
+	bytes, err := io.ReadAll(response.Body)
+	assert.Nil(t, err)
+	assert.Equal(t, "Error : ups", string(bytes))
+}
+
+func TestHttpClient(t *testing.T) {
+	a := fiber.AcquireAgent()
+	req := a.Request()
+	req.Header.SetMethod("GET")
+	req.SetRequestURI("https://jsonplaceholder.typicode.com/todos/1")
+
+	if err := a.Parse(); err != nil {
+		panic(err)
+	}
+	data := map[string]any{}
+	code, body, errs := a.Bytes()
+	err := json.Unmarshal(body, &data)
+	if err != nil {
+		panic(err)
+	}
+	fmt.Println(code)
+	fmt.Println(string(body))
+	fmt.Println(errs)
+	fmt.Println(data)
+	bytejson, _ := json.Marshal(data)
+	fmt.Println(string(bytejson))
 }
