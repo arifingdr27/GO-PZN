@@ -2,16 +2,36 @@ package gopzn
 
 import (
 	"belajar-golang-gorm/models"
+	"io"
+	"log"
+	"os"
 	"testing"
+	"time"
 
 	"github.com/stretchr/testify/assert"
 	"gorm.io/driver/mysql"
 	"gorm.io/gorm"
+	"gorm.io/gorm/logger"
 )
 
 func OpenConnection() *gorm.DB {
 	dsn := "root:password@tcp(localhost:3306)/belajar_golang_gorm?charset=utf8mb4&parseTime=True&loc=Local"
-	db, err := gorm.Open(mysql.Open(dsn), &gorm.Config{})
+	// file, err := os.Create("gorm-" + time.Now().Format("2006-01-02") + ".log")
+	file, err := os.OpenFile("gorm-"+time.Now().Format("2006-01-02")+".log", os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0644)
+	if err != nil {
+		log.Fatal(err)
+	}
+	fileLogger := logger.New(
+		log.New(io.MultiWriter(os.Stdout, file), "\r\n", log.LstdFlags),
+		// log.Default()
+		logger.Config{
+			LogLevel: logger.Info,
+		},
+	)
+	db, err := gorm.Open(mysql.Open(dsn), &gorm.Config{
+		// Logger: logger.Default.LogMode(logger.Info),
+		Logger: fileLogger,
+	})
 
 	if err != nil {
 		panic(err)
