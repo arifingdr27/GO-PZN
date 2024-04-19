@@ -2,6 +2,7 @@ package gopzn
 
 import (
 	"belajar-golang-gorm/models"
+	"fmt"
 	"io"
 	"log"
 	"os"
@@ -170,4 +171,27 @@ func TestQueryNonModel(t *testing.T) {
 	err := db.Model(&models.User{}).Select("id", "first_name", "middle_name", "last_name").Find(&userSelect).Error
 	assert.Nil(t, err)
 	assert.Equal(t, 3, len(userSelect))
+}
+
+func TestUpdate(t *testing.T) {
+	user := models.User{}
+	err := db.Take(&user, "id = ?", "1").Error
+	assert.Nil(t, err)
+	fmt.Println(user)
+	user.Password = "rahasia"
+	err = db.Save(&user).Error
+	assert.Nil(t, err)
+}
+
+func TestUpdateColumn(t *testing.T) {
+	err := db.Model(&models.User{}).Where("id = ?", "1").Updates(
+		map[string]interface{}{
+			"password": "arifin",
+		},
+	).Error
+	if err != nil {
+		panic(err)
+	}
+
+	assert.Nil(t, err)
 }
