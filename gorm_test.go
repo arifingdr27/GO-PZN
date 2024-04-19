@@ -17,7 +17,8 @@ import (
 func OpenConnection() *gorm.DB {
 	dsn := "root:password@tcp(localhost:3306)/belajar_golang_gorm?charset=utf8mb4&parseTime=True&loc=Local"
 	// file, err := os.Create("gorm-" + time.Now().Format("2006-01-02") + ".log")
-	file, err := os.OpenFile("gorm-"+time.Now().Format("2006-01-02")+".log", os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0644)
+	// file, err := os.OpenFile("gorm-"+time.Now().Format("2006-01-02")+".log", os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0644)
+	file, err := os.OpenFile("storage/gorm-"+time.Now().Format("2006-01-02")+".log", os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0644)
 	if err != nil {
 		log.Fatal(err)
 	}
