@@ -87,3 +87,86 @@ func TestCreateSql(t *testing.T) {
 	assert.Nil(t, result.Error)
 	assert.Equal(t, int64(1), result.RowsAffected)
 }
+
+func TestTransaction(t *testing.T) {
+	db.Transaction(func(tx *gorm.DB) error {
+		// do some database operations in the transaction (use 'tx' from this point, not 'db')
+		if err := tx.Create(&models.User{
+			ID:       "2",
+			Password: "azriel",
+			Name: models.Name{
+				FirstName:  "azriel",
+				MiddleName: "rafiq",
+				LastName:   "pradipta",
+			},
+		}).Error; err != nil {
+			// return any error will rollback
+			return err
+		}
+
+		if err := tx.Create(&models.User{
+			ID:       "3",
+			Password: "MJ",
+			Name: models.Name{
+				FirstName:  "khoirunnisa",
+				MiddleName: "miftahul",
+				LastName:   "jannah",
+			},
+		}).Error; err != nil {
+			return err
+		}
+
+		// return nil will commit the whole transaction
+		return nil
+	})
+}
+
+func TestQueryAllObjectIn(t *testing.T) {
+	var user = []models.User{}
+	err := db.Find(&user, []string{"1", "2", "3"}).Error
+	assert.Nil(t, err)
+	assert.Equal(t, 3, len(user))
+}
+
+func TestStructCondition(t *testing.T) {
+	structCondition := models.User{
+		Name: models.Name{
+			FirstName: "nur",
+		},
+	}
+	var user models.User
+	err := db.Where(structCondition).Find(&user).Error
+	assert.Nil(t, err)
+	assert.Equal(t, "nur", user.Name.FirstName)
+}
+
+func TestMapCondition(t *testing.T) {
+	MapCondition := map[string]interface{}{
+		"first_name": "azriel",
+	}
+	var user models.User
+	err := db.Where(MapCondition).Find(&user).Error
+	assert.Nil(t, err)
+	assert.Equal(t, "azriel", user.Name.FirstName)
+}
+
+func TestLimitOffset(t *testing.T) {
+	var user []models.User
+	err := db.Order("id asc").Limit(1).Offset(1).Find(&user).Error
+	assert.Nil(t, err)
+	assert.Equal(t, 1, len(user))
+}
+
+type UserSelectName struct {
+	ID         string
+	FirstName  string
+	MiddleName string
+	LastName   string
+}
+
+func TestQueryNonModel(t *testing.T) {
+	var userSelect = []UserSelectName{}
+	err := db.Model(&models.User{}).Select("id", "first_name", "middle_name", "last_name").Find(&userSelect).Error
+	assert.Nil(t, err)
+	assert.Equal(t, 3, len(userSelect))
+}
