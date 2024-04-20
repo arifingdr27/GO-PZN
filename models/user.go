@@ -7,7 +7,7 @@ type User struct {
 	Password    string    `gorm:"column:password"`
 	Name        Name      `gorm:"embedded"`
 	CreatedAt   time.Time `gorm:"column:created_at;autoCreateTime;<-:create"`
-	UpdatedAt   time.Time `gorm:"column:created_at;autoCreateTime;autoUpdateTime"`
+	UpdatedAt   time.Time `gorm:"column:updated_at;autoCreateTime;autoUpdateTime"`
 	Information string    `gorm:"-"`
 }
 

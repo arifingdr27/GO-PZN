@@ -195,3 +195,70 @@ func TestUpdateColumn(t *testing.T) {
 
 	assert.Nil(t, err)
 }
+
+func TestAutoIncrement(t *testing.T) {
+	for i := 0; i < 10; i++ {
+		userLog := models.UserLog{
+			UserId: "1",
+			Action: "Testing Log",
+		}
+		result := db.Create(&userLog)
+		assert.Nil(t, result.Error)
+	}
+}
+func ParseMilliTimestamp(tm int64) time.Time {
+	sec := tm / 1000
+	msec := tm % 1000
+	return time.Unix(sec, msec*int64(time.Millisecond))
+}
+
+func UnixMilli(tm int64) time.Time {
+	t := time.UnixMilli(tm).Local()
+	return t
+}
+
+func TestConvertMilliToDateTime(t *testing.T) {
+	var user = models.UserLog{}
+	err := db.Model(&models.UserLog{}).Find(&user).Error
+	assert.Nil(t, err)
+	fmt.Println(user)
+	date := ParseMilliTimestamp(int64(user.CreatedAt))
+	fmt.Println("date")
+	fmt.Println(date)
+
+	r := UnixMilli(int64(user.CreatedAt))
+	fmt.Println("rawd")
+	fmt.Println(r)
+
+}
+
+func TestDelete(t *testing.T) {
+	var user models.User
+	err := db.Take(&user, "id = ?", "1").Error
+	assert.Nil(t, err)
+
+	err = db.Delete(&user).Error
+	assert.Nil(t, err)
+
+	err = db.Delete(&models.User{}, "id = ?", "2").Error
+	assert.Nil(t, err)
+
+	err = db.Where("id = ?", "3").Delete(&models.User{}).Error
+	assert.Nil(t, err)
+}
+
+func TestSoftDelete(t *testing.T) {
+	// todo := models.Todo{
+	// 	UserId:      "1",
+	// 	Title:       "ayam",
+	// 	Description: "ayam",
+	// }
+	// result := db.Create(&todo)
+	// assert.Nil(t, result.Error)
+	// delete := db.Where("User_id = ?", "1").Delete(&models.Todo{})
+	// assert.Nil(t, delete.Error)
+	getTodo := models.Todo{}
+	db.First(&getTodo, "User_id = ?", "1")
+	fmt.Println(getTodo.Title)
+
+}

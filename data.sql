@@ -27,3 +27,9 @@ create table user_logs(
     updated_at timestamp not null default current_timestamp on update current_timestamp,
     primary key(id)
 )
+
+truncate table user_logs
+
+ALTER TABLE user_logs
+MODIFY created_at bigint not null default current_timestamp,
+MODIFY updated_at bigint not null default current_timestamp on update current_timestamp
