@@ -12,6 +12,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"gorm.io/driver/mysql"
 	"gorm.io/gorm"
+	"gorm.io/gorm/clause"
 	"gorm.io/gorm/logger"
 )
 
@@ -261,4 +262,129 @@ func TestSoftDelete(t *testing.T) {
 	db.First(&getTodo, "User_id = ?", "1")
 	fmt.Println(getTodo.Title)
 
+}
+
+func TestBookGormModel(t *testing.T) {
+	book := models.Book{
+		Name: "tersier",
+	}
+	err := db.Create(&book).Error
+	assert.Nil(t, err)
+}
+
+func TestCreate(t *testing.T) {
+	err := db.Transaction(func(tx *gorm.DB) error {
+		user := models.User{
+			ID:       "1",
+			Password: "rahasia",
+			Name: models.Name{
+				FirstName: "azriel",
+			},
+			Information: "apa aja",
+		}
+		if err := tx.Create(&user).Error; err != nil {
+			return err
+		}
+
+		wallet := models.Wallet{
+			UserId:  "1",
+			Balance: 100000,
+		}
+		if err := tx.Create(&wallet).Error; err != nil {
+			return err
+		}
+
+		return nil
+	})
+	assert.Nil(t, err)
+}
+
+func TestPreloadQuery(t *testing.T) {
+	user := models.User{}
+	err := db.Model(&user).Preload("Wallet").Take(&user, "id = ?", "1").Error
+	assert.Nil(t, err)
+	assert.Equal(t, "1", user.ID)
+	assert.Equal(t, uint(1), user.Wallet.ModelWithoutDeletedat.ID)
+}
+
+func TestJoinQuery(t *testing.T) {
+	user := models.User{}
+	err := db.Model(&user).Joins("Wallet").Take(&user, "users.id = ?", "1").Error
+	assert.Nil(t, err)
+	assert.Equal(t, "1", user.ID)
+	assert.Equal(t, uint(1), user.Wallet.ModelWithoutDeletedat.ID)
+}
+
+func TestAutoCreateUpdate(t *testing.T) {
+	user := models.User{
+		ID:       "2",
+		Password: "rahasia",
+		Name: models.Name{
+			FirstName: "User 20",
+		},
+		Wallet: models.Wallet{
+			UserId:  "2",
+			Balance: 50000,
+		},
+	}
+
+	err := db.Create(&user).Error
+	assert.Nil(t, err)
+}
+
+func TestSkipAutoCreateUpdate(t *testing.T) {
+	user := models.User{
+		ID:       "21",
+		Password: "rahasia",
+		Name: models.Name{
+			FirstName: "User 21",
+		},
+		Wallet: models.Wallet{
+			UserId:  "21",
+			Balance: 1000000,
+		},
+	}
+
+	err := db.Omit(clause.Associations).Create(&user).Error
+	assert.Nil(t, err)
+}
+
+func TestUserAndAddresses(t *testing.T) {
+	user := models.User{
+		ID:       "2",
+		Password: "rahasia123",
+		Name: models.Name{
+			FirstName: "User 50",
+		},
+		Wallet: models.Wallet{
+			UserId:  "2",
+			Balance: 50000,
+		},
+		Addresses: []models.Address{
+			{
+				UserId:  "2",
+				Address: "Jalan A",
+			},
+			{
+				UserId:  "2",
+				Address: "Jalan B",
+			},
+		},
+	}
+
+	err := db.Save(&user).Error
+	assert.Nil(t, err)
+}
+
+func TestPreloadJoinOneToMany(t *testing.T) {
+	var users []models.User
+	err := db.Model(&models.User{}).Preload("Addresses").Joins("Wallet").Find(&users).Error
+	assert.Nil(t, err)
+}
+
+func TestTakePreloadJoinOneToMany(t *testing.T) {
+	var user models.User
+	err := db.Model(&models.User{}).Preload("Addresses").Joins("Wallet").
+		Take(&user, "users.id = ?", "2").Error
+	assert.Nil(t, err)
 }

@@ -33,3 +33,46 @@ truncate table user_logs
 ALTER TABLE user_logs
 MODIFY created_at bigint not null default current_timestamp,
 MODIFY updated_at bigint not null default current_timestamp on update current_timestamp
+
+create table todos
+(
+    id          bigint       not null auto_increment,
+    user_id     varchar(100) not null,
+    title       varchar(100) not null,
+    description text         null,
+    created_at  timestamp    not null default current_timestamp,
+    updated_at  timestamp    not null default current_timestamp on update current_timestamp,
+    deleted_at  timestamp    null,
+    primary key (id)
+) engine = innodb;
+
+create table books(
+    id  int auto_increment,
+    name  varchar(100) not null,
+    created_at timestamp not null default current_timestamp,
+    updated_at timestamp not null default current_timestamp on update current_timestamp,
+    deleted_at timestamp null,
+    primary key(id)
+)
+
+create table wallets
+(
+    id         varchar(100) not null auto_increment,
+    user_id    varchar(100) not null,
+    balance    bigint       not null,
+    created_at timestamp    not null default current_timestamp,
+    updated_at timestamp    not null default current_timestamp on update current_timestamp,
+    primary key (id),
+    foreign key (user_id) references users (id)
+) engine = innodb;
+
+create table addresses
+(
+    id         bigint       not null auto_increment,
+    user_id    varchar(100) not null,
+    address    varchar(100) not null,
+    created_at timestamp    not null default current_timestamp,
+    updated_at timestamp    not null default current_timestamp on update current_timestamp,
+    primary key (id),
+    foreign key (user_id) references users (id)
+) engine = innodb;
