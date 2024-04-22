@@ -4,7 +4,7 @@ import "gorm.io/gorm"
 
 type Book struct {
 	gorm.Model
-	Name string `gorm:column:name`
+	Name string `gorm:"column:name"`
 }
 
 func (b *Book) TableName() string {
