@@ -388,3 +388,27 @@ func TestTakePreloadJoinOneToMany(t *testing.T) {
 		Take(&user, "users.id = ?", "2").Error
 	assert.Nil(t, err)
 }
+
+func TestBelongsTo(t *testing.T) {
+	fmt.Println("preload")
+	var address []models.Address
+	err := db.Model(&models.Address{}).Preload("User").Find(&address).Error
+	assert.Nil(t, err)
+
+	fmt.Println("joins")
+	var address2 []models.Address
+	err = db.Model(&models.Address{}).Joins("User").Find(&address2).Error
+	assert.Nil(t, err)
+}
+
+func TestBelongsToWallet(t *testing.T) {
+	fmt.Println("preload")
+	var wallet []models.Wallet
+	err := db.Model(&models.Wallet{}).Preload("User").Find(&wallet).Error
+	assert.Nil(t, err)
+
+	fmt.Println("joins")
+	var wallet2 []models.Wallet
+	err = db.Model(&models.Wallet{}).Joins("User").Find(&wallet2).Error
+	assert.Nil(t, err)
+}
