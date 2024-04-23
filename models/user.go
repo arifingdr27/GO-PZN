@@ -11,6 +11,7 @@ type User struct {
 	Information string    `gorm:"-"`
 	Wallet      Wallet    `gorm:"foreignKey:user_id;references:id"`
 	Addresses   []Address `gorm:"foreignKey:user_id;references:id"`
+	Product     []Product `gorm:"many2many:user_like_product;foreignKey:ID;joinForeignKey:user_id;References:ID;joinReferences:product_id"`
 }
 
 type Name struct {

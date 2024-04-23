@@ -2,6 +2,7 @@ package gopzn
 
 import (
 	"belajar-golang-gorm/models"
+	"encoding/json"
 	"fmt"
 	"io"
 	"log"
@@ -411,4 +412,58 @@ func TestBelongsToWallet(t *testing.T) {
 	var wallet2 []models.Wallet
 	err = db.Model(&models.Wallet{}).Joins("User").Find(&wallet2).Error
 	assert.Nil(t, err)
+	assert.Equal(t, 5, len(wallet2))
+	// fmt.Printf("%+v\n", wallet2)
+}
+func TestCreateManyToMany(t *testing.T) {
+	product := models.Product{
+		ID:    "P001",
+		Name:  "Contoh Product",
+		Price: 1000000,
+	}
+	err := db.Create(&product).Error
+	assert.Nil(t, err)
+
+	err = db.Table("user_like_product").Create(map[string]interface{}{
+		"user_id":    "1",
+		"product_id": "P001",
+	}).Error
+	assert.Nil(t, err)
+
+	err = db.Table("user_like_product").Create(map[string]interface{}{
+		"user_id":    "2",
+		"product_id": "P001",
+	}).Error
+	assert.Nil(t, err)
+}
+
+func TestPreloadManyToMany(t *testing.T) {
+	var product []models.Product
+	err := db.Model(&models.Product{}).Preload("LikedByUsers").Find(&product).Error
+	assert.Nil(t, err)
+	b, _ := json.Marshal(product)
+	fmt.Println(string(b))
+}
+
+func TestPreloadManyToManyProductBytake(t *testing.T) {
+	var product []models.Product
+	err := db.Model(&models.Product{}).Preload("LikedByUsers").Take(&product, "id = ?", "P001").Error
+	assert.Nil(t, err)
+	b, _ := json.Marshal(product)
+	fmt.Println(string(b))
+}
+
+func TestPreloadManyToManyUser(t *testing.T) {
+	var user []models.User
+	err := db.Preload("Product").Find(&user).Error
+	assert.Nil(t, err)
+	b, _ := json.Marshal(user)
+	fmt.Println(string(b))
+}
+func TestPreloadManyToManyUserByTake(t *testing.T) {
+	var user []models.User
+	err := db.Preload("Product").Take(&user, "id = ?", "1").Error
+	assert.Nil(t, err)
+	b, _ := json.Marshal(user)
+	fmt.Println(string(b))
 }
