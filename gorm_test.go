@@ -2,6 +2,7 @@ package gopzn
 
 import (
 	"belajar-golang-gorm/models"
+	"context"
 	"encoding/json"
 	"fmt"
 	"io"
@@ -40,6 +41,16 @@ func OpenConnection() *gorm.DB {
 	if err != nil {
 		panic(err)
 	}
+
+	sqlDB, err := db.DB()
+	if err != nil {
+		panic(err)
+	}
+
+	sqlDB.SetMaxOpenConns(100)
+	sqlDB.SetMaxIdleConns(10)
+	sqlDB.SetConnMaxLifetime(30 * time.Minute)
+	sqlDB.SetConnMaxIdleTime(5 * time.Minute)
 
 	return db
 }
@@ -522,4 +533,175 @@ func TestAssociationDelete(t *testing.T) {
 
 	err = db.Model(&product).Association("LikedByUsers").Delete(&user)
 	assert.Nil(t, err)
+}
+
+func TestPreloadingHasManyWithCondition(t *testing.T) {
+	var user []models.UserWallet
+	err := db.Model(&models.UserWallet{}).Preload("Wallet", "Balance > ?", 50000).Find(&user).Error
+	assert.Nil(t, err)
+	b, _ := json.Marshal(user)
+	fmt.Println(string(b))
+}
+
+func TestPreloadNestedWallet(t *testing.T)  {
+	var wallet []models.Wallet
+	err := db.Preload("User.Addresses").Find(&wallet, "balance = ?", 1000000).Error
+	assert.Nil(t, err)
+	b,_  := json.Marshal(wallet)
+	fmt.Println(string(b))
+}
+
+func TestPreloadAll(t *testing.T)  {
+	var wallet models.Wallet
+	err := db.Preload(clause.Associations).Find(&wallet, "balance = ?", 1000000).Error
+	assert.Nil(t, err)
+	b,_  := json.Marshal(wallet)
+	fmt.Println(string(b))
+}
+
+type dataSample struct {
+	ufirst string
+	epass string
+	auid int
+	address string
+}
+func TestInnerJoinRawQuery(t *testing.T)  {
+	var ds1 []dataSample
+	rows, _ := db.Table("users").Select("users.first_name, users.password,addresses.user_id, addresses.address").Joins("inner join addresses on addresses.user_id = users.id").Rows()
+	defer rows.Close()
+	for rows.Next() {
+		var Tempds dataSample
+		err := rows.Scan(&Tempds.ufirst, &Tempds.epass, &Tempds.auid, &Tempds.address)
+		if err != nil {
+            log.Panic(err)
+        }
+		ds1 = append(ds1, Tempds)
+	}
+	fmt.Println(ds1)
+}
+
+func TestLeftJoin(t *testing.T)  {
+	var user models.User
+	err := db.Joins("JOIN wallets ON wallets.user_id = users.id").Find(&user).Error
+	assert.Nil(t,err)
+	b, _ := json.Marshal(user)
+	fmt.Println(string(b))
+	
+	users := []models.User{}
+	err = db.Joins("Wallet").Find(&users).Error
+	assert.Nil(t, err)
+	b, _ = json.Marshal(user)
+	assert.Equal(t, 6, len(users))
+	fmt.Println(string(b))
+}
+
+func TestLeftJoinQuery(t *testing.T)  {
+	var user []models.User
+	err := db.Joins("join wallets on wallets.user_id = users.id").Find(&user).Error
+	assert.Nil(t,err)
+
+	users := []models.User{}
+	err = db.Joins("Wallet").Find(&users).Error
+	assert.Nil(t, err)
+}
+
+func TestJoinsQuery(t *testing.T) {
+	var users []models.User
+	err := db.Joins("join wallets on wallets.user_id = users.id").Find(&users).Error
+	assert.Nil(t, err)
+	assert.Equal(t, 4, len(users))
+
+	users = []models.User{}
+	err = db.Joins("Wallet").Find(&users).Error // left join
+	assert.Nil(t, err)
+	assert.Equal(t, 17, len(users))
+}
+
+func TestJoinWithCondition(t *testing.T) {
+	var users []models.User
+	err := db.Joins("join wallets on wallets.user_id = users.id AND wallets.balance > ?", 500000).Find(&users).Error
+	assert.Nil(t, err)
+	assert.Equal(t, 4, len(users))
+
+	users = []models.User{}
+	err = db.Joins("Wallet").Where("Wallet.balance > ?", 500000).Find(&users).Error
+	assert.Nil(t, err)
+	assert.Equal(t, 4, len(users))
+}
+
+type AggregationResult struct {
+	TotalBalance int64
+	MinBalance   int64
+	MaxBalance   int64
+	AvgBalance   float64
+}
+
+func TestCount(t *testing.T)  {
+	var countUsers int64
+	err := db.Model(&models.User{}).Joins("join wallets on wallets.user_id = users.id").Count(&countUsers).Error
+	assert.Nil(t, err)
+	assert.Equal(t, int64(5), countUsers)
+}
+func TestAggregation(t *testing.T) {
+	var result AggregationResult
+	err := db.Model(&models.Wallet{}).Select("sum(balance) as total_balance", "min(balance) as min_balance",
+		"max(balance) as max_balance", "avg(balance) as avg_balance").Take(&result).Error
+	assert.Nil(t, err)
+
+	assert.Equal(t, int64(2200000), result.TotalBalance)
+	assert.Equal(t, int64(50000), result.MinBalance)
+	assert.Equal(t, int64(1000000), result.MaxBalance)
+	assert.Equal(t, float64(440000.0000), result.AvgBalance)
+}
+
+func TestAggregationGroupByAndHaving(t *testing.T) {
+	var results []AggregationResult
+	err := db.Model(&models.Wallet{}).Select("sum(balance) as total_balance", "min(balance) as min_balance",
+		"max(balance) as max_balance", "avg(balance) as avg_balance").
+		Joins("User").Group("User.id").Having("sum(balance) > ?", 300000).
+		Find(&results).Error
+	fmt.Println(len(results))
+	assert.Nil(t, err)
+	assert.Equal(t, 2, len(results))
+}
+
+func TestContext(t *testing.T) {
+	ctx := context.Background()
+
+	var users []models.User
+	err := db.WithContext(ctx).Find(&users).Error
+	assert.Nil(t, err)
+	assert.Equal(t, 3, len(users))
+}
+
+func BrokeWalletBalance(db *gorm.DB) *gorm.DB {
+	return db.Where("balance = ?", 0)
+}
+
+func SultanWalletBalance(db *gorm.DB) *gorm.DB {
+	return db.Where("balance > ?", 1000000)
+}
+
+func TestScopes(t *testing.T) {
+	var wallets []models.Wallet
+	err := db.Scopes(BrokeWalletBalance).Find(&wallets).Error
+	assert.Nil(t, err)
+
+	wallets = []models.Wallet{}
+	err = db.Scopes(SultanWalletBalance).Find(&wallets).Error
+	assert.Nil(t, err)
+}
+
+func TestConnectionPool(t *testing.T)  {
+	// Lakukan operasi-operasi dengan database menggunakan db
+    
+    // Ambil statistik koneksi
+	stats,_ := db.DB()
+	stats2 := stats.Stats()
+
+    // Tampilkan informasi koneksi
+    fmt.Printf("Open connections: %d\n", stats2.OpenConnections)
+    fmt.Printf("Idle connections: %d\n", stats2.Idle)
+    // fmt.Printf("Lifetime of connections: %d\n", stats2.MaxLifetime)
+    fmt.Printf("Lifetime of connections: %d\n", stats2.MaxOpenConnections)
 }
