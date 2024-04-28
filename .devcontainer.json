@@ -1,0 +1,14 @@
+{
+    "dockerFile": "Dockerfile",
+    "appPort": [
+        "8000:8000"
+    ],
+    "customizations": {
+        "vscode": {
+            "settings": {},
+            "extensions": [
+                "ms-vscode.go"
+            ]
+        }
+    }
+}
