@@ -327,3 +327,88 @@ func TestMap(t *testing.T) {
 		fmt.Println(err.Error())
 	}
 }
+
+func TestBasicMap(t *testing.T) {
+	type Address struct {
+		City    string `validate:"required"`
+		Country string `validate:"required"`
+	}
+
+	type School struct {
+		Name string `validate:"required"`
+	}
+
+	type User struct {
+		Id        string            `validate:"required"`
+		Name      string            `validate:"required"`
+		Addresses []Address         `validate:"required,dive"`
+		Hobbies   []string          `validate:"required,dive,required,min=3"`
+		Schools   map[string]School `validate:"dive,keys,required,min=2,endkeys,dive"`
+		Wallet    map[string]int    `validate:"dive,keys,required,endkeys,required,min=1000"`
+	}
+
+	validate := validator.New()
+	
+	request := User{
+		Id:   "1",
+		Name: "awdw",
+		Addresses: []Address{
+			{
+				City:    "awd",
+				Country: "zs",
+			},
+			{
+				City:    "awds",
+				Country: "awds",
+			},
+		},
+		Hobbies: []string{
+			"Gaming",
+			"Coding",
+			"awdawd",
+			"Xawdwad",
+		},
+		Schools: map[string]School{
+			"2": {
+				Name: "SD Indonesia",
+			},
+			"1": {
+				Name: "",
+			},
+		},
+		Wallet: map[string]int{
+			"BCA":     1000000,
+			"MANDIRI": 0,
+			"":        1001,
+		},
+	}
+
+	err := validate.Struct(request)
+	if err != nil {
+		fmt.Println(err.Error())
+	}
+}
+
+func TestAlias(t *testing.T) {
+	validate := validator.New()
+	validate.RegisterAlias("varchar", "required,max=255")
+
+	type Seller struct {
+		Id     string `validate:"varchar,min=5"`
+		Name   string `validate:"varchar"`
+		Owner  string `validate:"varchar"`
+		Slogan string `validate:"varchar"`
+	}
+
+	seller := Seller{
+		Id:     "123",
+		Name:   "",
+		Owner:  "",
+		Slogan: "",
+	}
+
+	err := validate.Struct(seller)
+	if err != nil {
+		fmt.Println(err.Error())
+	}
+}
